@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Frame Studio</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Love+Ya+Like+A+Sister&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Dancing+Script:wght@600&family=Pacifico&family=Montserrat:wght@400;700&family=Raleway:wght@400;600&family=Caveat:wght@600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0e1015;--surf:#15181f;--surf2:#1a1d28;--surf3:#1f2335;
+  --line:#252a3e;--line2:#303658;
+  --gold:#f0a84c;--gold2:#e8943a;
+  --blue:#6c8eef;--blue2:#8ba8ff;
+  --text:#e2e6f2;--text2:#727da0;--text3:#3d4360;
+  --red:#ef5f5f;--green:#52d98b;
+  --r:7px;--r2:4px;
+}
+body{background:var(--bg);color:var(--text);font-family:'Nunito',sans-serif;font-size:13px;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--line2);border-radius:3px}
+
+/* HEADER */
+header{height:48px;background:var(--surf);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 16px;gap:8px;flex-shrink:0}
+.logo{font-family:'Playfair Display',serif;font-size:17px;font-style:italic;color:var(--gold);white-space:nowrap}
+.logo em{font-style:normal;font-size:11px;color:var(--text3);margin-left:6px;font-family:'Nunito',sans-serif}
+.hbtn{padding:4px 10px;border-radius:var(--r2);border:1px solid var(--line);background:transparent;color:var(--text3);cursor:pointer;font-size:11px;font-family:'Nunito',sans-serif;font-weight:700;transition:all .15s;display:flex;align-items:center;gap:4px;white-space:nowrap}
+.hbtn:hover{border-color:var(--gold);color:var(--gold)}
+.hbtn.can{color:var(--text2);border-color:var(--line2)}
+.hbtn.can:hover{color:var(--gold);border-color:var(--gold)}
+.tabs{margin-left:auto;display:flex;gap:3px;background:var(--bg);border-radius:var(--r);padding:3px;border:1px solid var(--line)}
+.tab{padding:5px 15px;border-radius:5px;border:none;background:transparent;color:var(--text2);cursor:pointer;font-family:'Nunito',sans-serif;font-size:12px;font-weight:700;transition:all .15s;white-space:nowrap}
+.tab.on{background:var(--gold);color:#111}
+.tab:not(.on):hover{color:var(--text);background:var(--line)}
+
+.body{flex:1;display:flex;overflow:hidden;min-height:0}
+
+/* PHOTO LIST */
+.photos-col{width:156px;flex-shrink:0;background:var(--surf);border-right:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
+.col-hd{padding:8px 10px;font-size:9px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--text3);flex-shrink:0;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
+.col-cnt{font-size:10px;color:var(--text3);font-weight:600;letter-spacing:0;text-transform:none}
+.upload-zone{margin:7px;border:2px dashed var(--line2);border-radius:var(--r);padding:10px 8px;text-align:center;cursor:pointer;color:var(--text3);font-size:11px;transition:all .2s;flex-shrink:0;background:transparent}
+.upload-zone:hover{border-color:var(--gold);color:var(--gold)}
+.upload-zone .ico{font-size:20px;margin-bottom:3px}
+#fileInput{display:none}
+.photo-list{flex:1;overflow-y:auto;padding:4px 6px 8px;display:flex;flex-direction:column;gap:4px}
+.pcard{border-radius:6px;border:2px solid var(--line);cursor:pointer;position:relative;transition:border-color .15s;background:var(--surf2);flex-shrink:0}
+.pcard.sel{border-color:var(--gold)}
+.pcard:hover:not(.sel){border-color:var(--blue)}
+.pcard-thumb{width:100%;height:72px;object-fit:cover;display:block;border-radius:4px 4px 0 0}
+.pcard-lbl{padding:3px 6px 5px;font-size:10px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcard-acts{position:absolute;top:3px;right:3px;display:flex;gap:2px;opacity:0;transition:opacity .15s}
+.pcard:hover .pcard-acts{opacity:1}
+.pact{width:22px;height:22px;border-radius:4px;border:none;cursor:pointer;font-size:11px;display:flex;align-items:center;justify-content:center;transition:transform .1s}
+.pact:hover{transform:scale(1.1)}
+.pact.crop{background:var(--blue);color:#fff}
+.pact.dup{background:var(--green);color:#111}
+.pact.del{background:var(--red);color:#fff}
+
+/* PREVIEW */
+.prev-col{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
+.prev-bar{padding:5px 12px;background:var(--surf);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;flex-shrink:0}
+.prev-bar label{color:var(--text2);font-size:11px;white-space:nowrap}
+.prev-bar input[type=range]{width:70px;accent-color:var(--gold)}
+.zval{font-size:11px;color:var(--text);min-width:32px}
+.ztip{font-size:10px;color:var(--text3)}
+.prev-scroll{flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;padding:24px}
+#previewCanvas{display:block;box-shadow:0 6px 36px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.04);flex-shrink:0;cursor:default}
+.no-hint{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;color:var(--text3);gap:14px;font-size:14px;text-align:center}
+.no-hint .big{font-size:48px}
+
+/* SETTINGS PANEL */
+.set-col{width:264px;flex-shrink:0;background:var(--surf);border-left:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
+.set-hd{padding:8px 13px;font-size:9px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--text3);flex-shrink:0;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:6px}
+.ph-name{color:var(--gold);font-size:10px;font-weight:700;text-transform:none;letter-spacing:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.set-scroll{flex:1;overflow-y:auto;overflow-x:hidden}
+.sec{border-bottom:1px solid var(--line);padding:10px 13px}
+.sec-hd{font-size:9px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--text3);margin-bottom:8px;display:flex;align-items:center;gap:5px}
+.sec-hd-txt{flex:1}
+
+/* ROWS & INPUTS */
+.row{display:flex;align-items:center;margin-bottom:6px;gap:4px}
+.row label{color:var(--text2);font-size:11px;white-space:nowrap;flex-shrink:0;width:76px}
+.row input[type=range]{flex:1;accent-color:var(--gold);cursor:pointer;min-width:0}
+.rv{font-size:11px;color:var(--text);min-width:24px;text-align:right;flex-shrink:0}
+.ru{font-size:10px;color:var(--text3);flex-shrink:0}
+.ni{width:36px!important;text-align:center!important;padding:3px!important;font-size:11px!important;flex-shrink:0!important}
+input[type=text],input[type=url],textarea,select{background:var(--bg);border:1px solid var(--line);border-radius:var(--r2);color:var(--text);padding:5px 8px;font-family:'Nunito',sans-serif;font-size:12px;width:100%;outline:none;transition:border-color .15s}
+input[type=text]:focus,textarea:focus,input[type=url]:focus{border-color:var(--blue2)}
+textarea{resize:vertical;min-height:42px;line-height:1.5}
+input[type=color]{width:28px;height:24px;border:1px solid var(--line);border-radius:var(--r2);padding:2px;background:var(--bg);cursor:pointer;flex-shrink:0}
+
+/* LABEL TEXTAREA - prominent */
+.label-area{font-family:'Nunito',sans-serif;font-size:14px!important;padding:7px 9px!important;min-height:50px!important;border-color:var(--line2)!important}
+.label-area:focus{border-color:var(--gold)!important}
+
+/* SWATCHES */
+.swatches{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
+.sw{width:22px;height:22px;border-radius:4px;border:2px solid transparent;cursor:pointer;transition:transform .12s,border-color .12s;box-shadow:0 0 0 1px rgba(255,255,255,.1)}
+.sw:hover{transform:scale(1.18)}
+.sw.on{border-color:var(--gold);transform:scale(1.1)}
+
+/* BTNS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:7px 13px;border-radius:var(--r2);border:none;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:700;font-size:12px;transition:all .15s;white-space:nowrap}
+.btn-gold{background:var(--gold);color:#111}.btn-gold:hover{background:var(--gold2)}
+.btn-blue{background:var(--blue);color:#fff}.btn-blue:hover{background:var(--blue2);color:#111}
+.btn-ghost{background:transparent;border:1px solid var(--line);color:var(--text2)}.btn-ghost:hover{border-color:var(--gold);color:var(--gold)}
+.btn-red{background:transparent;border:1px solid var(--line);color:var(--text3)}.btn-red:hover{border-color:var(--red);color:var(--red)}
+.btn-full{width:100%}
+.hlp{font-size:10px;color:var(--text3);line-height:1.5;margin-top:3px}
+
+/* COLLAPSIBLE */
+.coll-hd{display:flex;align-items:center;cursor:pointer;gap:5px;user-select:none}
+.coll-hd:hover .sec-hd-txt{color:var(--text2)}
+.caret{font-size:9px;color:var(--text3);transition:transform .2s;flex-shrink:0;line-height:1}
+.caret.open{transform:rotate(90deg)}
+.coll-body{overflow:hidden;transition:max-height .25s ease}
+
+/* ALIGN */
+.aln-row{display:flex;gap:4px}
+.aln{flex:1;padding:5px;border-radius:var(--r2);border:1px solid var(--line);background:transparent;color:var(--text2);cursor:pointer;font-size:12px;transition:all .15s}
+.aln.on,.aln:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
+
+/* FONT LIST */
+.font-list{display:flex;flex-direction:column;gap:3px;max-height:165px;overflow-y:auto;margin-bottom:6px}
+.font-opt{padding:5px 8px;border-radius:var(--r2);border:1px solid var(--line);cursor:pointer;font-size:15px;color:var(--text);transition:all .15s;background:var(--bg)}
+.font-opt.on{border-color:var(--gold);background:var(--surf2);color:var(--gold)}
+.font-opt:not(.on):hover{border-color:var(--blue2)}
+
+/* LBTN */
+.lbtn{display:inline-flex;align-items:center;gap:3px;padding:3px 7px;border-radius:var(--r2);border:1px solid var(--line);background:transparent;color:var(--text3);cursor:pointer;font-size:10px;font-weight:700;font-family:'Nunito',sans-serif;transition:all .15s;white-space:nowrap;flex-shrink:0}
+.lbtn:hover{border-color:var(--blue2);color:var(--blue2)}
+.lbtn.on{border-color:var(--gold);color:var(--gold);background:rgba(240,168,76,.1)}
+
+/* AUTO-FIT banner */
+.auto-banner{display:flex;align-items:center;gap:7px;padding:7px 9px;border-radius:var(--r2);border:1px solid rgba(82,217,139,.25);background:rgba(82,217,139,.06);color:var(--green);font-size:11px;line-height:1.4;margin-bottom:8px}
+.auto-banner .ico{font-size:14px;flex-shrink:0}
+
+/* NO PHOTO */
+.no-ph{padding:16px 13px;text-align:center;color:var(--text3);font-size:12px;line-height:1.8}
+
+/* A4 VIEW */
+#a4View{flex:1;display:none;flex-direction:column;overflow:hidden;min-height:0}
+.a4-body{flex:1;display:flex;overflow:hidden;min-height:0}
+.a4-area{flex:1;overflow:auto;padding:24px;display:flex;flex-direction:column;align-items:center;gap:14px;background:var(--bg)}
+.a4-page-lbl{font-size:10px;color:var(--text3);margin-bottom:5px;font-weight:700;letter-spacing:.05em;text-align:center}
+.a4-canvas{display:block;box-shadow:0 8px 40px rgba(0,0,0,.8);cursor:pointer}
+.a4-canvas:hover{box-shadow:0 8px 40px rgba(0,0,0,.8),0 0 0 2px var(--blue)}
+.a4-side{width:264px;flex-shrink:0;background:var(--surf);border-left:1px solid var(--line);overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.info-box{background:var(--surf2);border-radius:var(--r);padding:10px;font-size:12px;color:var(--text2);line-height:2}
+.info-box strong{color:var(--text)}
+.tips{background:var(--surf2);border-radius:var(--r);padding:9px;font-size:11px;color:var(--text2);line-height:1.8}
+.tips strong{color:var(--text);display:block;margin-bottom:2px}
+
+/* CROP MODAL */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;z-index:1000}
+.overlay.open{display:flex}
+.modal{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:18px;width:780px;max-width:96vw;max-height:94vh;display:flex;flex-direction:column;gap:12px}
+.modal-hd{display:flex;align-items:center;justify-content:space-between}
+.modal-hd h2{font-family:'Playfair Display',serif;font-size:15px;color:var(--gold)}
+.xbtn{background:none;border:none;color:var(--text2);font-size:18px;cursor:pointer}
+.xbtn:hover{color:var(--red)}
+.ratio-btns{display:flex;gap:4px;flex-wrap:wrap}
+.rb{padding:5px 11px;border-radius:var(--r2);border:1px solid var(--line);background:transparent;color:var(--text2);cursor:pointer;font-size:11px;transition:all .15s;font-family:'Nunito',sans-serif}
+.rb.on,.rb:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
+.crop-box{flex:1;min-height:0;max-height:52vh;overflow:hidden;background:#000;border-radius:6px}
+.crop-box img{max-width:100%;display:block}
+.modal-ft{display:flex;justify-content:flex-end;gap:8px;flex-shrink:0;align-items:center}
+
+/* TOAST / FLASH */
+.toast{position:fixed;bottom:20px;right:20px;background:var(--surf2);border:1px solid var(--line2);color:var(--text);padding:9px 16px;border-radius:8px;font-size:12px;opacity:0;transform:translateY(8px);transition:all .25s;z-index:3000;pointer-events:none;max-width:280px}
+.toast.show{opacity:1;transform:translateY(0)}
+.zflash{position:fixed;bottom:58px;left:50%;transform:translateX(-50%) translateY(6px);background:rgba(0,0,0,.72);color:#fff;padding:5px 14px;border-radius:16px;font-size:12px;opacity:0;transition:all .18s;pointer-events:none;z-index:2000;white-space:nowrap}
+.zflash.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">✦ Frame Studio <em>v2 · Simple</em></div>
+  <button class="hbtn" id="undoBtn" onclick="undo()" title="Ctrl+Z" style="opacity:.4;pointer-events:none">↩ Undo</button>
+  <button class="hbtn" id="redoBtn" onclick="redo()" title="Ctrl+Y" style="opacity:.4;pointer-events:none">↪ Redo</button>
+  <div class="tabs" style="margin-left:auto">
+    <button class="tab on" id="tabEditor" onclick="switchTab('editor')">🖼 Editor</button>
+    <button class="tab"    id="tabA4"     onclick="switchTab('a4')">📄 A4 Pages</button>
+  </div>
+</header>
+
+<!-- EDITOR VIEW -->
+<div class="body" id="editorView">
+
+  <!-- LEFT: Photo list -->
+  <div class="photos-col">
+    <div class="col-hd">Photos <span class="col-cnt" id="photoCount"></span></div>
+    <div class="upload-zone" id="uploadZone" onclick="$f('fileInput').click()">
+      <div class="ico">📷</div>
+      <div style="font-weight:700;color:var(--text2);font-size:11px">Upload Photos</div>
+      <div style="font-size:10px;margin-top:2px">or drag &amp; drop</div>
+    </div>
+    <input type="file" id="fileInput" multiple accept="image/*">
+    <div class="photo-list" id="photoList">
+      <div style="font-size:11px;color:var(--text3);text-align:center;padding:8px 4px;line-height:1.8">Upload photos<br>to get started</div>
+    </div>
+  </div>
+
+  <!-- CENTER: Preview -->
+  <div class="prev-col">
+    <div class="prev-bar">
+      <label>Zoom</label>
+      <input type="range" id="zoomSlider" min="5" max="300" value="70" oninput="setZoom(this.value)">
+      <span class="zval" id="zoomLabel">70%</span>
+      <span class="ztip">Ctrl+scroll to zoom</span>
+    </div>
+    <div class="prev-scroll" id="prevScroll">
+      <div class="no-hint" id="noHint">
+        <div class="big">🖼</div>
+        <div>Upload photos to get started</div>
+        <button class="btn btn-ghost" onclick="$f('fileInput').click()">+ Upload Photos</button>
+      </div>
+      <canvas id="previewCanvas" style="display:none"></canvas>
+    </div>
+  </div>
+
+  <!-- RIGHT: Simplified settings -->
+  <div class="set-col">
+    <div class="set-hd">Settings <span class="ph-name" id="phName"></span></div>
+    <div class="set-scroll">
+
+      <div id="noPh" class="no-ph">
+        <div style="font-size:28px;margin-bottom:8px">👈</div>
+        Select a photo to edit
+      </div>
+
+      <div id="setPanel" style="display:none">
+
+        <!-- ① LABEL -->
+        <div class="sec">
+          <div class="sec-hd"><span class="sec-hd-txt">① Label Text</span></div>
+          <textarea id="labelText" class="label-area" rows="2" placeholder="Enter label text here…"
+            oninput="sp('label',this.value)"></textarea>
+          <div class="row" style="margin-top:8px">
+            <label>Font size</label>
+            <input type="range" id="fSize" min="8" max="80" value="24"
+              oninput="sRT('fSize','fSizeN');sp('fontSize',gv('fSize'))">
+            <span class="rv" id="fSizeN">24</span>
+            <span class="ru">pt</span>
+          </div>
+          <div class="aln-row" style="margin-top:4px">
+            <button class="aln"    id="alnL" onclick="setAlign('left',this)">⬅</button>
+            <button class="aln on" id="alnC" onclick="setAlign('center',this)">↔</button>
+            <button class="aln"    id="alnR" onclick="setAlign('right',this)">➡</button>
+          </div>
+        </div>
+
+        <!-- ② PADDING -->
+        <div class="sec">
+          <div class="sec-hd">
+            <span class="sec-hd-txt">② Padding</span>
+            <button class="lbtn on" id="autoFitBtn" onclick="autoFitFrame()" title="Recalculate frame size to fit current padding settings perfectly">⟳ Auto-fit</button>
+          </div>
+          <div class="auto-banner" id="autoBanner">
+            <span class="ico">✓</span>
+            <span>Frame is auto-sized to your photo — no letterboxing.</span>
+          </div>
+          <div class="row">
+            <label>Image width</label>
+            <input type="range" id="frameW" min="40" max="200" value="110" step="1"
+              oninput="sRT('frameW','frameWn');onFrameWidth(gv('frameW'))">
+            <input type="text" class="ni" id="frameWn" value="110"
+              oninput="sTR('frameWn','frameW');onFrameWidth(gv('frameW'))">
+            <span class="ru">mm</span>
+          </div>
+          <div style="font-size:10px;color:var(--text3);margin-bottom:5px;margin-top:-3px">Height adjusts automatically to keep the correct aspect ratio</div>
+          <div class="row">
+            <label>Top/Left/Right</label>
+            <input type="range" id="padS" min="0" max="30" value="8" step="0.5"
+              oninput="sRT('padS','padSn');onSidePad(gv('padS'))">
+            <input type="text" class="ni" id="padSn" value="8"
+              oninput="sTR('padSn','padS');onSidePad(gv('padS'))">
+            <span class="ru">mm</span>
+          </div>
+          <div class="row">
+            <label>Bottom (label)</label>
+            <input type="range" id="padB" min="8" max="80" value="28" step="0.5"
+              oninput="sRT('padB','padBn');onBotPad(gv('padB'))">
+            <input type="text" class="ni" id="padBn" value="28"
+              oninput="sTR('padBn','padB');onBotPad(gv('padB'))">
+            <span class="ru">mm</span>
+          </div>
+          <div class="hlp">After changing padding, click <strong style="color:var(--green)">⟳ Auto-fit</strong> to recalculate frame size.</div>
+        </div>
+
+        <!-- ③ STYLE -->
+        <div class="sec">
+          <div class="sec-hd"><span class="sec-hd-txt">③ Mat Color &amp; Border</span></div>
+          <div class="swatches">
+            <div class="sw on" style="background:#fff"    data-c="#ffffff" onclick="pickSw(this)" title="White"></div>
+            <div class="sw"    style="background:#f8f4ec" data-c="#f8f4ec" onclick="pickSw(this)" title="Cream"></div>
+            <div class="sw"    style="background:#eedfc8" data-c="#eedfc8" onclick="pickSw(this)" title="Warm Ivory"></div>
+            <div class="sw"    style="background:#d8edda" data-c="#d8edda" onclick="pickSw(this)" title="Mint"></div>
+            <div class="sw"    style="background:#cddff0" data-c="#cddff0" onclick="pickSw(this)" title="Sky Blue"></div>
+            <div class="sw"    style="background:#f0d0d4" data-c="#f0d0d4" onclick="pickSw(this)" title="Blush"></div>
+            <div class="sw"    style="background:#e4d8f4" data-c="#e4d8f4" onclick="pickSw(this)" title="Lavender"></div>
+            <div class="sw"    style="background:#fef9c3" data-c="#fef9c3" onclick="pickSw(this)" title="Lemon"></div>
+            <div class="sw"    style="background:#dbeafe" data-c="#dbeafe" onclick="pickSw(this)" title="Powder Blue"></div>
+            <div class="sw"    style="background:#fce7f3" data-c="#fce7f3" onclick="pickSw(this)" title="Pink"></div>
+            <div class="sw"    style="background:#ffedd5" data-c="#ffedd5" onclick="pickSw(this)" title="Peach"></div>
+            <div class="sw"    style="background:#f0fdf4" data-c="#f0fdf4" onclick="pickSw(this)" title="Pale Green"></div>
+          </div>
+          <div class="row">
+            <label>Custom color</label>
+            <input type="color" id="matColor" value="#ffffff" oninput="sp('matColor',this.value)">
+          </div>
+          <div class="row">
+            <label>Border width</label>
+            <input type="range" id="cutW" min="0" max="8" value="2" step="0.5"
+              oninput="sRT('cutW','cutWn');sp('cutW',gv('cutW'))">
+            <span class="rv" id="cutWn">2</span>
+            <span class="ru">px</span>
+          </div>
+        </div>
+
+        <!-- ④ FONT PICKER (collapsible) -->
+        <div class="sec">
+          <div class="sec-hd coll-hd" onclick="toggleColl('fontBody','fontCaret')">
+            <span class="sec-hd-txt">④ Font Style</span>
+            <span style="font-size:10px;color:var(--text3)" id="fontPreview">Love Ya Like A Sister</span>
+            <span class="caret" id="fontCaret">▶</span>
+          </div>
+          <div class="coll-body" id="fontBody" style="max-height:0;overflow:hidden">
+            <div style="height:7px"></div>
+            <div class="font-list" id="fontList">
+              <div class="font-opt on" style="font-family:'Love Ya Like A Sister'" data-font="Love Ya Like A Sister" onclick="pickFont(this)">Love Ya Like A Sister</div>
+              <div class="font-opt" style="font-family:'Playfair Display'" data-font="Playfair Display" onclick="pickFont(this)">Playfair Display</div>
+              <div class="font-opt" style="font-family:'Playfair Display';font-style:italic" data-font="Playfair Display" data-style="italic" onclick="pickFont(this)">Playfair Display Italic</div>
+              <div class="font-opt" style="font-family:'Dancing Script'" data-font="Dancing Script" onclick="pickFont(this)">Dancing Script</div>
+              <div class="font-opt" style="font-family:'Pacifico'" data-font="Pacifico" onclick="pickFont(this)">Pacifico</div>
+              <div class="font-opt" style="font-family:'Montserrat';font-weight:700" data-font="Montserrat" data-weight="700" onclick="pickFont(this)">Montserrat Bold</div>
+              <div class="font-opt" style="font-family:'Raleway'" data-font="Raleway" onclick="pickFont(this)">Raleway</div>
+              <div class="font-opt" style="font-family:'Caveat'" data-font="Caveat" onclick="pickFont(this)">Caveat</div>
+            </div>
+            <div class="row">
+              <label>Text color</label>
+              <input type="color" id="textColor" value="#000000" oninput="sp('textColor',this.value)">
+            </div>
+            <div class="row">
+              <label>Vert. position</label>
+              <input type="range" id="vPos" min="0" max="100" value="50"
+                oninput="sRT('vPos','vPosN');sp('vPos',gv('vPos'))">
+              <input type="text" class="ni" id="vPosN" value="50"
+                oninput="sTR('vPosN','vPos');sp('vPos',gv('vPos'))">
+              <span class="ru">%</span>
+            </div>
+            <!-- Import font -->
+            <div style="margin-top:6px;border-top:1px solid var(--line);padding-top:8px">
+              <div style="font-size:10px;color:var(--text3);margin-bottom:4px">Import Google Font URL:</div>
+              <input type="url" id="importUrl" placeholder="https://fonts.googleapis.com/…" style="margin-bottom:5px">
+              <button class="btn btn-blue btn-full" onclick="importFont()" style="font-size:11px">Import Font</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ⑤ ADVANCED (collapsible: manual frame size override) -->
+        <div class="sec">
+          <div class="sec-hd coll-hd" onclick="toggleColl('advBody','advCaret')">
+            <span class="sec-hd-txt">⑤ Advanced Frame Size</span>
+            <span class="caret" id="advCaret">▶</span>
+          </div>
+          <div class="coll-body" id="advBody" style="max-height:0;overflow:hidden">
+            <div style="height:7px"></div>
+            <div class="hlp" style="margin-bottom:7px">Usually you don't need this — use ⟳ Auto-fit instead. Override only if you need an exact size.</div>
+            <div class="row">
+              <label>Frame width</label>
+              <input type="range" id="fW" min="30" max="210" value="100" step="1"
+                oninput="sRT('fW','fWn');sp('fW',gv('fW'))">
+              <input type="text" class="ni" id="fWn" value="100"
+                oninput="sTR('fWn','fW');sp('fW',gv('fW'))">
+              <span class="ru">mm</span>
+            </div>
+            <div class="row">
+              <label>Frame height</label>
+              <input type="range" id="fH" min="20" max="297" value="90" step="1"
+                oninput="sRT('fH','fHn');sp('fH',gv('fH'))">
+              <input type="text" class="ni" id="fHn" value="90"
+                oninput="sTR('fHn','fH');sp('fH',gv('fH'))">
+              <span class="ru">mm</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ⑥ BATCH / ACTIONS -->
+        <div class="sec">
+          <div class="sec-hd"><span class="sec-hd-txt">⑥ Batch &amp; Actions</span></div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <button class="btn btn-blue btn-full" onclick="openCrop(S.sel)" style="font-size:12px">✂ Crop This Photo</button>
+            <button class="btn btn-ghost btn-full" onclick="applyToAll()">↙ Apply settings to all photos</button>
+            <button class="btn btn-ghost btn-full" onclick="applyToNext()">↓ Apply to next photo</button>
+          </div>
+        </div>
+
+      </div><!-- /setPanel -->
+
+      <!-- A4 PRINT SETTINGS -->
+      <div class="sec" id="a4SettingsSec">
+        <div class="sec-hd"><span class="sec-hd-txt">A4 Print</span></div>
+        <div class="row">
+          <label>Gap</label>
+          <input type="range" id="a4Gap" min="0" max="20" value="5"
+            oninput="sRT('a4Gap','a4GapN');updateFitInfo()">
+          <span class="rv" id="a4GapN">5</span><span class="ru">mm</span>
+        </div>
+        <div class="row">
+          <label>Margin</label>
+          <input type="range" id="a4Margin" min="0" max="25" value="8"
+            oninput="sRT('a4Margin','a4MarginN');updateFitInfo()">
+          <span class="rv" id="a4MarginN">8</span><span class="ru">mm</span>
+        </div>
+        <div style="font-size:11px;color:var(--text2);padding:5px 7px;background:var(--surf2);border-radius:4px;margin-top:4px;margin-bottom:8px" id="fitInfo">Upload photos to see layout info</div>
+        <div style="display:flex;gap:5px">
+          <button class="btn btn-ghost" style="flex:1;font-size:11px" onclick="setA4Order('orig')" id="orderOrig">Original</button>
+          <button class="btn btn-ghost" style="flex:1;font-size:11px" onclick="setA4Order('opt')" id="orderOpt">Optimized ✨</button>
+        </div>
+        <button class="btn btn-gold btn-full" onclick="switchTab('a4')" style="margin-top:7px">Open A4 Layout →</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- A4 VIEW -->
+<div id="a4View" style="display:none;flex:1;flex-direction:column;overflow:hidden;min-height:0">
+  <div class="a4-body">
+    <div class="a4-area" id="a4Area">
+      <div id="a4Pages" style="display:flex;flex-direction:column;gap:14px;align-items:center"></div>
+    </div>
+    <div class="a4-side">
+      <div style="font-size:9px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--text3)">A4 Layout</div>
+      <div class="info-box" id="a4Info">Loading…</div>
+      <button class="btn btn-gold btn-full" onclick="downloadA4Pages()">⬇ Download A4 Page(s)</button>
+      <button class="btn btn-blue btn-full" onclick="downloadAllFrames()">⬇ Download All Frames (300 DPI)</button>
+      <button class="btn btn-ghost btn-full" onclick="renderA4()">🔄 Re-render</button>
+      <div class="tips">
+        <strong>Print Tips</strong>
+        Print at <b>Actual Size / 100%</b><br>
+        A4 paper · cut on black guide<br>
+        Disable "fit to page" in printer
+      </div>
+      <div class="tips">
+        <strong>Click any frame</strong> on the A4 page to jump to that photo in the Editor.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CROP MODAL -->
+<div class="overlay" id="cropOverlay">
+  <div class="modal">
+    <div class="modal-hd">
+      <h2>✂ Crop Image</h2>
+      <button class="xbtn" onclick="closeCrop()">✕</button>
+    </div>
+    <div style="font-size:12px;color:var(--text2)">Select an aspect ratio, then drag the handles to choose which part of the photo is visible:</div>
+    <div class="ratio-btns">
+      <button class="rb on" onclick="setCropRatio(NaN,this)">🔓 Free</button>
+      <button class="rb"    onclick="setCropRatio(1,this)">1:1</button>
+      <button class="rb"    onclick="setCropRatio(4/3,this)">4:3</button>
+      <button class="rb"    onclick="setCropRatio(3/2,this)">3:2</button>
+      <button class="rb"    onclick="setCropRatio(16/9,this)">16:9</button>
+      <button class="rb"    onclick="setCropRatio(3/4,this)">3:4 Portrait</button>
+      <button class="rb"    onclick="setCropRatio(2/3,this)">2:3</button>
+    </div>
+    <div class="crop-box"><img id="cropImg" src="" alt=""></div>
+    <div style="font-size:11px;color:var(--text3)" id="cropInfo">Adjust the selection handles</div>
+    <div class="modal-ft">
+      <button class="btn btn-ghost" onclick="resetCrop()">↺ Reset crop</button>
+      <button class="btn btn-ghost" onclick="closeCrop()">Cancel</button>
+      <button class="btn btn-gold"  onclick="applyCrop()">✓ Apply Crop</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toastEl"></div>
+<div class="zflash" id="zflash">70%</div>
+
+<script>
+/* ═══════════════════════════════════════
+   RESOLUTION CONSTANTS
+   Preview: 6 px/mm  (~152 DPI)
+   Download: 300 DPI = 11.811 px/mm
+   A4 layout: 300 DPI
+═══════════════════════════════════════ */
+const PREV_PPM = 6;
+const DL_PPM   = 300 / 25.4;       // 11.811
+const A4_PPM   = 300 / 25.4;
+const A4W      = Math.round(210 * A4_PPM); // 2480
+const A4H      = Math.round(297 * A4_PPM); // 3508
+
+/* ═══════════════════════════════════════
+   STATE
+═══════════════════════════════════════ */
+const S = {
+  photos: [],    // [{id, origSrc, thumbSrc, img, cfg, history:[], redoHistory:[]}]
+  sel:    -1,
+  cropper: null,
+  cropIdx: -1,
+  a4Order: 'orig',
+  drag: null,
+};
+
+function defaultCfg() {
+  return {
+    fW: 100, fH: 90,     // auto-set per photo on upload
+    padS: 8,             // side padding (T/L/R all same)
+    padB: 28,            // bottom (label area)
+    matColor: '#ffffff',
+    cutW: 2,
+    font: 'Love Ya Like A Sister',
+    fontStyle: 'normal', fontWeight: '400',
+    fontSize: 24,
+    textColor: '#000000',
+    align: 'center',
+    vPos: 50,
+    label: '',
+    cropData: null,      // {sx,sy,sw,sh} in original pixels
+  };
+}
+
+/* ═══════════════════════════════════════
+   UTILS
+═══════════════════════════════════════ */
+const $f  = id => document.getElementById(id);
+const gv  = id => parseFloat($f(id).value) || 0;
+const clp = (v, mn, mx) => Math.max(mn, Math.min(mx, v));
+const r2  = v => Math.round(v * 100) / 100;
+const r1  = v => Math.round(v * 10) / 10;
+
+function sRT(rid, nid) { $f(nid).value = $f(rid).value; }
+function sTR(nid, rid) { const v = parseFloat($f(nid).value); if (!isNaN(v)) $f(rid).value = v; }
+function setBoth(rid, nid, val) { $f(rid).value = r1(val); $f(nid).value = r1(val); }
+
+let _toastT;
+function toast(msg, dur = 2600) {
+  const el = $f('toastEl');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(_toastT); _toastT = setTimeout(() => el.classList.remove('show'), dur);
+}
+
+function switchTab(t) {
+  $f('tabEditor').classList.toggle('on', t === 'editor');
+  $f('tabA4').classList.toggle('on',     t === 'a4');
+  $f('editorView').style.display = t === 'editor' ? 'flex' : 'none';
+  $f('a4View').style.display     = t === 'a4'     ? 'flex' : 'none';
+  if (t === 'a4') renderA4();
+}
+
+function toggleColl(bodyId, caretId) {
+  const body = $f(bodyId), caret = $f(caretId);
+  const open = caret.classList.contains('open');
+  if (open) {
+    body.style.maxHeight = '0';
+    caret.classList.remove('open');
+  } else {
+    body.style.maxHeight = body.scrollHeight + 100 + 'px';
+    caret.classList.add('open');
+  }
+}
+
+/* ═══════════════════════════════════════
+   AUTO-FIT: The Core Algorithm
+   Calculates exact frame dimensions so
+   the image area AR matches the photo AR.
+   Result: zero letterboxing, no white space.
+═══════════════════════════════════════ */
+function autoSizeFrame(ph) {
+  const img = ph.img;
+  const nw  = img.naturalWidth  || img.width;
+  const nh  = img.naturalHeight || img.height;
+  let ar = nw / nh;
+
+  // If photo has a crop, use the cropped AR instead
+  if (ph.cfg.cropData) {
+    ar = ph.cfg.cropData.sw / ph.cfg.cropData.sh;
+  }
+
+  const padS = ph.cfg.padS;
+  const padB = ph.cfg.padB;
+
+  // Choose a sensible target frame width based on orientation
+  let targetFrameW;
+  if (ar >= 1.2) {
+    // Wide landscape → wider frame
+    targetFrameW = 110;
+  } else if (ar >= 0.9) {
+    // Near-square
+    targetFrameW = 90;
+  } else {
+    // Portrait
+    targetFrameW = 78;
+  }
+  // Make sure it fits on A4 with margin
+  targetFrameW = clp(targetFrameW, 40, 180);
+
+  // Image area width = frame width minus side paddings
+  const imgAreaW = targetFrameW - padS - padS;  // T uses padS, L uses padS, R uses padS
+  // Image area height = image area width / AR
+  const imgAreaH = imgAreaW / ar;
+  // Frame height = image area height + top padding + bottom padding
+  const targetFrameH = imgAreaH + padS + padB;
+
+  ph.cfg.fW = r1(clp(targetFrameW, 30, 210));
+  ph.cfg.fH = r1(clp(targetFrameH, 20, 297));
+  // Sync frameW slider if it exists in DOM
+  const fwEl = document.getElementById('frameW');
+  if (fwEl) { fwEl.value = ph.cfg.fW;
+    const fwnEl = document.getElementById('frameWn');
+    if (fwnEl) fwnEl.value = ph.cfg.fW; }
+}
+
+/* Exposed as button: recalculate frame for currently selected photo */
+function autoFitFrame() {
+  if (S.sel < 0) return;
+  pushUndo();
+  autoSizeFrame(S.photos[S.sel]);
+  writeCfgToUI(S.photos[S.sel].cfg);
+  renderPreview(); updateFitInfo(); renderList();
+  $f('autoBanner').style.display = '';
+  toast('✓ Frame auto-fitted to photo!');
+}
+
+/* ═══════════════════════════════════════
+   UNDO / REDO
+═══════════════════════════════════════ */
+function pushUndo() {
+  if (S.sel < 0) return;
+  const ph = S.photos[S.sel];
+  if (!ph.history) ph.history = [];
+  if (!ph.redoHistory) ph.redoHistory = [];
+  const snap = JSON.stringify(ph.cfg);
+  if (ph.history.length && ph.history[ph.history.length - 1] === snap) return;
+  ph.history.push(snap);
+  ph.redoHistory = [];
+  if (ph.history.length > 80) ph.history.shift();
+  updateUndoRedoBtns();
+}
+
+function undo() {
+  if (S.sel < 0) { toast('Select a photo first'); return; }
+  const ph = S.photos[S.sel];
+  if (!ph.history?.length) { toast('Nothing to undo'); return; }
+  if (!ph.redoHistory) ph.redoHistory = [];
+  ph.redoHistory.push(JSON.stringify(ph.cfg));
+  ph.cfg = JSON.parse(ph.history.pop());
+  writeCfgToUI(ph.cfg); renderPreview(); updateFitInfo(); renderList(); updateUndoRedoBtns();
+  toast('↩ Undone');
+}
+
+function redo() {
+  if (S.sel < 0) { toast('Select a photo first'); return; }
+  const ph = S.photos[S.sel];
+  if (!ph.redoHistory?.length) { toast('Nothing to redo'); return; }
+  if (!ph.history) ph.history = [];
+  ph.history.push(JSON.stringify(ph.cfg));
+  ph.cfg = JSON.parse(ph.redoHistory.pop());
+  writeCfgToUI(ph.cfg); renderPreview(); updateFitInfo(); renderList(); updateUndoRedoBtns();
+  toast('↪ Redone');
+}
+
+function updateUndoRedoBtns() {
+  const ph = S.sel >= 0 ? S.photos[S.sel] : null;
+  const cu = ph?.history?.length > 0;
+  const cr = ph?.redoHistory?.length > 0;
+  const ub = $f('undoBtn'), rb = $f('redoBtn');
+  ub.style.opacity = cu ? '1' : '.4'; ub.style.pointerEvents = cu ? '' : 'none';
+  rb.style.opacity = cr ? '1' : '.4'; rb.style.pointerEvents = cr ? '' : 'none';
+}
+
+/* ═══════════════════════════════════════
+   SP — save property to selected photo
+═══════════════════════════════════════ */
+function sp(key, val) {
+  if (S.sel < 0) return;
+  S.photos[S.sel].cfg[key] = val;
+  renderPreview(); updateFitInfo();
+  if (key === 'label') renderList();
+}
+
+/* onFrameWidth: user drags the Image width slider.
+   Recalculates fH to maintain the photo's exact AR — no letterboxing ever. */
+function onFrameWidth(val) {
+  if (S.sel < 0) return;
+  const ph  = S.photos[S.sel];
+  const cfg = ph.cfg;
+  const newW = clp(r1(val), 40, 200);
+
+  // Determine aspect ratio (cropped or full image)
+  const img = ph.img;
+  const nw  = img.naturalWidth  || img.width;
+  const nh  = img.naturalHeight || img.height;
+  let ar = nw / nh;
+  if (cfg.cropData) ar = cfg.cropData.sw / cfg.cropData.sh;
+
+  // image area width = frame width - left pad - right pad (both = padS)
+  const imgAreaW = newW - cfg.padS - cfg.padS;
+  // image area height = image area width / AR
+  const imgAreaH = Math.max(1, imgAreaW / ar);
+  // frame height = image area height + top pad + bottom pad
+  const newH = r1(clp(imgAreaH + cfg.padS + cfg.padB, 20, 297));
+
+  cfg.fW = newW;
+  cfg.fH = newH;
+
+  // Sync the fW/fH advanced sliders too
+  setBoth('fW', 'fWn', newW);
+  setBoth('fH', 'fHn', newH);
+
+  renderPreview(); updateFitInfo();
+}
+
+/* recalcHeight: given current fW + paddings, recalculate fH to preserve AR */
+function recalcHeight(ph) {
+  const cfg = ph.cfg;
+  const img = ph.img;
+  const nw  = img.naturalWidth  || img.width;
+  const nh  = img.naturalHeight || img.height;
+  let ar = nw / nh;
+  if (cfg.cropData) ar = cfg.cropData.sw / cfg.cropData.sh;
+  const imgAreaW = Math.max(1, cfg.fW - cfg.padS * 2);
+  const imgAreaH = imgAreaW / ar;
+  cfg.fH = r1(clp(imgAreaH + cfg.padS + cfg.padB, 20, 297));
+}
+
+function onSidePad(val) {
+  if (S.sel < 0) return;
+  const ph = S.photos[S.sel];
+  ph.cfg.padS = val;
+  recalcHeight(ph);
+  setBoth('fH', 'fHn', ph.cfg.fH);
+  renderPreview(); updateFitInfo();
+}
+
+function onBotPad(val) {
+  if (S.sel < 0) return;
+  const ph = S.photos[S.sel];
+  ph.cfg.padB = val;
+  recalcHeight(ph);
+  renderPreview(); updateFitInfo();
+}
+
+/* ═══════════════════════════════════════
+   FILE UPLOAD
+═══════════════════════════════════════ */
+$f('fileInput').addEventListener('change', e => addFiles(e.target.files));
+const uz = $f('uploadZone');
+uz.addEventListener('dragover',  e => { e.preventDefault(); uz.style.borderColor = 'var(--gold)'; });
+uz.addEventListener('dragleave', ()  => uz.style.borderColor = '');
+uz.addEventListener('drop', e => { e.preventDefault(); uz.style.borderColor = ''; addFiles(e.dataTransfer.files); });
+
+function addFiles(files) {
+  const arr = [...files].filter(f => f.type.startsWith('image/'));
+  if (!arr.length) return;
+  arr.forEach(f => {
+    const fr = new FileReader();
+    fr.onload = ev => {
+      const img = new Image();
+      img.onload = () => {
+        const cfg = defaultCfg();
+        cfg.label = f.name.replace(/\.[^.]+$/, '').replace(/[-_]/g, ' ');
+        const ph = {
+          id: Date.now() + Math.random(),
+          origSrc: ev.target.result,
+          thumbSrc: ev.target.result,
+          img,
+          cfg,
+          history: [],
+          redoHistory: [],
+        };
+        // AUTO-FIT on upload — this is the core fix
+        autoSizeFrame(ph);
+        S.photos.push(ph);
+        renderList();
+        if (S.photos.length === 1) selPhoto(0);
+        updateFitInfo();
+      };
+      img.src = ev.target.result;
+    };
+    fr.readAsDataURL(f);
+  });
+}
+
+/* ═══════════════════════════════════════
+   PHOTO LIST
+═══════════════════════════════════════ */
+function renderList() {
+  const list = $f('photoList');
+  $f('photoCount').textContent = S.photos.length ? `(${S.photos.length})` : '';
+  if (!S.photos.length) {
+    list.innerHTML = '<div style="font-size:11px;color:var(--text3);text-align:center;padding:8px 4px;line-height:1.8">Upload photos<br>to get started</div>';
+    return;
+  }
+  list.innerHTML = S.photos.map((p, i) => `
+    <div class="pcard${i === S.sel ? ' sel' : ''}" onclick="selPhoto(${i})">
+      <img class="pcard-thumb" src="${p.thumbSrc}" alt="">
+      <div class="pcard-lbl">${p.cfg.label || 'Photo ' + (i+1)}</div>
+      <div class="pcard-acts">
+        <button class="pact crop" onclick="event.stopPropagation();openCrop(${i})" title="Crop">✂</button>
+        <button class="pact dup"  onclick="event.stopPropagation();dupPhoto(${i})"  title="Duplicate">⧉</button>
+        <button class="pact del"  onclick="event.stopPropagation();delPhoto(${i})"  title="Remove">✕</button>
+      </div>
+    </div>`).join('');
+}
+
+function selPhoto(i) {
+  S.sel = i;
+  $f('noPh').style.display      = 'none';
+  $f('setPanel').style.display  = 'block';
+  $f('phName').textContent = '— ' + (S.photos[i].cfg.label || 'Photo ' + (i+1));
+  writeCfgToUI(S.photos[i].cfg);
+  updateUndoRedoBtns();
+  renderList();
+  renderPreview();
+}
+
+function delPhoto(i) {
+  S.photos.splice(i, 1);
+  if (S.sel >= S.photos.length) S.sel = S.photos.length - 1;
+  if (S.sel < 0) {
+    $f('noPh').style.display     = 'block';
+    $f('setPanel').style.display = 'none';
+    $f('phName').textContent     = '';
+    $f('noHint').style.display   = 'flex';
+    $f('previewCanvas').style.display = 'none';
+  } else {
+    selPhoto(S.sel);
+  }
+  renderList(); updateFitInfo();
+}
+
+function dupPhoto(i) {
+  const o = S.photos[i];
+  const c = { ...o, id: Date.now() + Math.random(),
+    cfg: JSON.parse(JSON.stringify(o.cfg)), history: [], redoHistory: [] };
+  S.photos.splice(i + 1, 0, c);
+  renderList(); updateFitInfo();
+  toast('Photo duplicated');
+}
+
+function applyToAll() {
+  if (S.sel < 0) { toast('Select a photo first'); return; }
+  const src = S.photos[S.sel].cfg;
+  let count = 0;
+  S.photos.forEach((p, i) => {
+    if (i !== S.sel) {
+      const keepLabel = p.cfg.label;
+      const keepCrop  = p.cfg.cropData;
+      p.cfg = { ...JSON.parse(JSON.stringify(src)), label: keepLabel, cropData: keepCrop };
+      // Re-auto-fit each photo with the new padding values
+      autoSizeFrame(p);
+      count++;
+    }
+  });
+  renderList(); updateFitInfo();
+  toast(`✓ Settings applied to ${count} other photo(s)! Frame auto-fitted per photo.`);
+}
+
+function applyToNext() {
+  if (S.sel < 0) { toast('Select a photo first'); return; }
+  const ni = (S.sel + 1) % S.photos.length;
+  if (ni === S.sel) { toast('Only one photo'); return; }
+  const src = S.photos[S.sel].cfg;
+  const keepLabel = S.photos[ni].cfg.label;
+  const keepCrop  = S.photos[ni].cfg.cropData;
+  S.photos[ni].cfg = { ...JSON.parse(JSON.stringify(src)), label: keepLabel, cropData: keepCrop };
+  autoSizeFrame(S.photos[ni]);
+  renderList(); updateFitInfo();
+  toast('✓ Settings applied to next photo');
+}
+
+/* ═══════════════════════════════════════
+   WRITE CFG → UI
+═══════════════════════════════════════ */
+function writeCfgToUI(cfg) {
+  setBoth('fW',   'fWn',  cfg.fW);
+  setBoth('fH',   'fHn',  cfg.fH);
+  setBoth('frameW','frameWn', cfg.fW);  // keep Image width slider in sync
+  setBoth('padS', 'padSn', cfg.padS);
+  setBoth('padB', 'padBn', cfg.padB);
+  $f('matColor').value  = cfg.matColor;
+  document.querySelectorAll('.sw').forEach(s => s.classList.toggle('on', s.dataset.c === cfg.matColor));
+  $f('cutW').value = cfg.cutW; $f('cutWn').textContent = cfg.cutW;
+  $f('fSize').value = r1(cfg.fontSize); $f('fSizeN').textContent = r1(cfg.fontSize);
+  $f('textColor').value = cfg.textColor;
+  setBoth('vPos', 'vPosN', cfg.vPos);
+  $f('labelText').value = cfg.label || '';
+  ['alnL','alnC','alnR'].forEach((id,i) =>
+    $f(id).classList.toggle('on', ['left','center','right'][i] === cfg.align));
+  // Font
+  document.querySelectorAll('.font-opt').forEach(el => {
+    el.classList.toggle('on',
+      el.dataset.font === cfg.font &&
+      (el.dataset.style  || 'normal') === cfg.fontStyle &&
+      (el.dataset.weight || '400')    === cfg.fontWeight);
+  });
+  // Update font preview label
+  $f('fontPreview').textContent = cfg.font;
+}
+
+/* ═══════════════════════════════════════
+   SETTINGS HELPERS
+═══════════════════════════════════════ */
+function setAlign(a, btn) {
+  if (S.sel < 0) return;
+  S.photos[S.sel].cfg.align = a;
+  ['alnL','alnC','alnR'].forEach(id => $f(id).classList.remove('on'));
+  btn.classList.add('on');
+  renderPreview();
+}
+
+function pickFont(el) {
+  if (S.sel < 0) return;
+  pushUndo();
+  document.querySelectorAll('.font-opt').forEach(e => e.classList.remove('on'));
+  el.classList.add('on');
+  const cfg = S.photos[S.sel].cfg;
+  cfg.font       = el.dataset.font;
+  cfg.fontStyle  = el.dataset.style  || 'normal';
+  cfg.fontWeight = el.dataset.weight || '400';
+  $f('fontPreview').textContent = cfg.font;
+  renderPreview();
+}
+
+function pickSw(el) {
+  pushUndo();
+  document.querySelectorAll('.sw').forEach(s => s.classList.remove('on'));
+  el.classList.add('on');
+  $f('matColor').value = el.dataset.c;
+  sp('matColor', el.dataset.c);
+}
+
+function importFont() {
+  const url = $f('importUrl').value.trim();
+  if (!url) { toast('Paste a Google Fonts URL first'); return; }
+  let apiUrl = url;
+  if (url.includes('fonts.google.com/specimen/')) {
+    const m = url.match(/specimen\/([^?&#/]+)/);
+    if (m) apiUrl = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(decodeURIComponent(m[1]).replace(/\+/g,' '))}&display=swap`;
+  }
+  const m = apiUrl.match(/family=([^&:+|]+)/);
+  const name = m ? decodeURIComponent(m[1]).replace(/\+/g,' ') : '';
+  const link = document.createElement('link');
+  link.rel = 'stylesheet'; link.href = apiUrl;
+  link.onload = () => {
+    if (!name) { toast('Font loaded!'); return; }
+    const el = document.createElement('div');
+    el.className = 'font-opt'; el.style.fontFamily = `'${name}'`;
+    el.dataset.font = name; el.dataset.style = 'normal'; el.dataset.weight = '400';
+    el.textContent = name; el.onclick = () => pickFont(el);
+    $f('fontList').insertBefore(el, $f('fontList').firstChild);
+    pickFont(el);
+    toast(`✓ "${name}" imported!`);
+  };
+  link.onerror = () => toast('Failed — check URL');
+  document.head.appendChild(link);
+}
+
+/* ═══════════════════════════════════════
+   ZOOM
+═══════════════════════════════════════ */
+let _zT;
+function setZoom(v) {
+  const val = clp(Math.round(parseFloat(v) || 70), 5, 300);
+  $f('zoomSlider').value = val;
+  $f('zoomLabel').textContent = val + '%';
+  renderPreview();
+  const f = $f('zflash'); f.textContent = val + '%'; f.classList.add('show');
+  clearTimeout(_zT); _zT = setTimeout(() => f.classList.remove('show'), 900);
+}
+
+/* ═══════════════════════════════════════
+   RENDER ENGINE
+   Always reads from photo.img (original).
+   cropData applied as source rectangle.
+   No JPEG re-encoding ever.
+   pxMm sets resolution (PREV_PPM or DL_PPM).
+═══════════════════════════════════════ */
+async function drawFrame(ctx, photo, ox, oy, cfg, pxMm) {
+  const padS = cfg.padS;  // top = left = right = padS
+  const pT = padS * pxMm;
+  const pL = padS * pxMm;
+  const pR = padS * pxMm;
+  const pB = cfg.padB * pxMm;
+  const W  = cfg.fW * pxMm;
+  const H  = cfg.fH * pxMm;
+
+  // 1. Mat
+  ctx.fillStyle = cfg.matColor;
+  ctx.fillRect(ox, oy, W, H);
+
+  // 2. Image (always from original, lossless)
+  if (photo?.img?.complete) {
+    const imgX = ox + pL;
+    const imgY = oy + pT;
+    const imgW = Math.max(1, W - pL - pR);
+    const imgH = Math.max(1, H - pT - pB);
+
+    if (imgW > 0 && imgH > 0) {
+      const src  = photo.img;
+      const fullW = src.naturalWidth  || src.width;
+      const fullH = src.naturalHeight || src.height;
+
+      // Source region
+      let sX = 0, sY = 0, sW = fullW, sH = fullH;
+      if (cfg.cropData) {
+        sX = clp(cfg.cropData.sx, 0, fullW);
+        sY = clp(cfg.cropData.sy, 0, fullH);
+        sW = clp(cfg.cropData.sw, 1, fullW - sX);
+        sH = clp(cfg.cropData.sh, 1, fullH - sY);
+      }
+
+      const srcAR  = sW / sH;
+      const destAR = imgW / imgH;
+      const eps    = 0.02; // 2% tolerance
+
+      ctx.save();
+      ctx.beginPath(); ctx.rect(imgX, imgY, imgW, imgH); ctx.clip();
+
+      if (Math.abs(srcAR - destAR) < eps * Math.max(srcAR, destAR)) {
+        // ARs match closely → draw directly, no letterboxing
+        ctx.drawImage(src, sX, sY, sW, sH, imgX, imgY, imgW, imgH);
+      } else if (srcAR > destAR) {
+        // Source wider → letterbox height (fit by height, center-crop width)
+        const dh = imgH; const dw = imgH * srcAR;
+        ctx.drawImage(src, sX, sY, sW, sH, imgX - (dw - imgW)/2, imgY, dw, dh);
+      } else {
+        // Source taller → pillarbox width (fit by width, center-crop height)
+        const dw = imgW; const dh = imgW / srcAR;
+        ctx.drawImage(src, sX, sY, sW, sH, imgX, imgY - (dh - imgH)/2, dw, dh);
+      }
+
+      ctx.restore();
+    }
+  }
+
+  // 3. Label — multi-line word-wrap
+  const label = (cfg.label || '').trim();
+  if (label) {
+    const fsPx    = Math.max(4, Math.round(cfg.fontSize * 0.3528 * pxMm));
+    const fSpec   = `${cfg.fontStyle} ${cfg.fontWeight} ${fsPx}px "${cfg.font}"`;
+    try { await document.fonts.load(fSpec); } catch(e) {}
+    ctx.save();
+    ctx.font = fSpec; ctx.fillStyle = cfg.textColor;
+    ctx.textBaseline = 'middle'; ctx.textAlign = cfg.align;
+
+    // Maximum text width = frame width minus side padding on both sides
+    const maxTxtW = W - pL - pR;
+    const lineH   = fsPx * 1.35;  // 1.35× font size for comfortable line spacing
+    const tx      = cfg.align === 'left'  ? ox + pL :
+                    cfg.align === 'right' ? ox + W - pR : ox + W / 2;
+
+    // Word-wrap: split on explicit newlines first, then wrap each line by word
+    const hardLines = label.split(/\n/);
+    const wrappedLines = [];
+    for (const hard of hardLines) {
+      const words = hard.split(' ');
+      let current = '';
+      for (const word of words) {
+        const test = current ? current + ' ' + word : word;
+        if (ctx.measureText(test).width <= maxTxtW) {
+          current = test;
+        } else {
+          if (current) wrappedLines.push(current);
+          // Word itself wider than max? Force it on its own line
+          current = word;
+        }
+      }
+      wrappedLines.push(current);
+    }
+
+    const totalH  = wrappedLines.length * lineH;
+    const labelTop = oy + H - pB;
+    // vPos controls where the block of text sits within the bottom area
+    const blockTop = labelTop + pB * (cfg.vPos / 100) - totalH / 2;
+
+    wrappedLines.forEach((line, i) => {
+      ctx.fillText(line, tx, blockTop + i * lineH + lineH / 2);
+    });
+    ctx.restore();
+  }
+
+  // 4. Cut border
+  if (cfg.cutW > 0) {
+    ctx.strokeStyle = '#000'; ctx.lineWidth = cfg.cutW;
+    ctx.strokeRect(ox + cfg.cutW/2, oy + cfg.cutW/2, W - cfg.cutW, H - cfg.cutW);
+  }
+}
+
+/* ═══════════════════════════════════════
+   PREVIEW
+═══════════════════════════════════════ */
+let _rid = 0;
+function renderPreview() {
+  const ph = S.sel >= 0 ? S.photos[S.sel] : null;
+  $f('noHint').style.display            = ph ? 'none'  : 'flex';
+  $f('previewCanvas').style.display     = ph ? 'block' : 'none';
+  if (!ph) return;
+
+  const cfg    = ph.cfg;
+  const W      = Math.max(1, Math.round(cfg.fW * PREV_PPM));
+  const H      = Math.max(1, Math.round(cfg.fH * PREV_PPM));
+  const canvas = $f('previewCanvas');
+  canvas.width  = W; canvas.height = H;
+
+  const zoom = clp(parseFloat($f('zoomSlider').value) || 70, 5, 300) / 100;
+  canvas.style.width  = Math.round(W * zoom) + 'px';
+  canvas.style.height = Math.round(H * zoom) + 'px';
+
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, W, H);
+  const rid = ++_rid;
+  drawFrame(ctx, ph, 0, 0, cfg, PREV_PPM)
+    .then(() => { if (rid !== _rid) return; });
+}
+
+/* ═══════════════════════════════════════
+   FIT INFO
+═══════════════════════════════════════ */
+function updateFitInfo() {
+  if (!S.photos.length) { $f('fitInfo').textContent = 'Upload photos first'; return; }
+  const pages = layoutAllPages(gv('a4Gap'), gv('a4Margin'));
+  const total = S.photos.length;
+  const pg    = pages.length;
+  $f('fitInfo').textContent = `${total} photo${total !== 1 ? 's' : ''} → ${pg} A4 page${pg !== 1 ? 's' : ''}`;
+}
+
+/* ═══════════════════════════════════════
+   MULTI-PAGE LAYOUT ENGINE
+═══════════════════════════════════════ */
+function layoutAllPages(gapMm, marginMm) {
+  const gap    = gapMm    * A4_PPM;
+  const margin = marginMm * A4_PPM;
+  let photos   = S.photos.length ? [...S.photos] : [null];
+
+  if (S.a4Order === 'opt') {
+    photos = [...photos].sort((a, b) => {
+      if (!a || !b) return 0;
+      return (b.cfg.fH * A4_PPM) - (a.cfg.fH * A4_PPM);
+    });
+  }
+
+  const pages = [];
+  while (photos.length > 0) {
+    const {placed, leftover} = packPage(photos, gap, margin);
+    if (!placed.length && photos.length > 0) {
+      // Force-place oversized item
+      const ph = photos[0];
+      const fw = (ph?.cfg?.fW || 100) * A4_PPM;
+      const fh = (ph?.cfg?.fH || 90)  * A4_PPM;
+      placed.push({photo: ph, x: margin, y: margin, w: fw, h: fh});
+      photos = photos.slice(1);
+    } else {
+      photos = leftover;
+    }
+    pages.push(placed);
+  }
+  return pages.length ? pages : [[]];
+}
+
+function packPage(photos, gap, margin) {
+  const placed = [], leftover = [];
+  let x = margin, y = margin, rowH = 0;
+
+  for (const ph of photos) {
+    if (!ph) { placed.push({photo:ph, x, y, w:100*A4_PPM, h:90*A4_PPM}); continue; }
+    const fw = ph.cfg.fW * A4_PPM;
+    const fh = ph.cfg.fH * A4_PPM;
+
+    if (x + fw > A4W - margin && x > margin) {
+      y += rowH + gap; rowH = 0; x = margin;
+    }
+
+    if (y + fh <= A4H - margin && x + fw <= A4W - margin) {
+      placed.push({photo: ph, x, y, w: fw, h: fh});
+      x += fw + gap;
+      rowH = Math.max(rowH, fh);
+    } else {
+      leftover.push(ph);
+    }
+  }
+  return {placed, leftover};
+}
+
+/* ═══════════════════════════════════════
+   A4 RENDER
+═══════════════════════════════════════ */
+let _a4Layouts = [];
+
+async function renderA4() {
+  const gapMm    = gv('a4Gap');
+  const marginMm = gv('a4Margin');
+  const pages    = layoutAllPages(gapMm, marginMm);
+  _a4Layouts     = pages;
+
+  const container = $f('a4Pages');
+  container.innerHTML = '';
+
+  const area   = $f('a4Area');
+  const availW = area.clientWidth - 48;
+  const availH = area.clientHeight - 48;
+  const scale  = Math.min(1, availW / A4W, (availH - 20) / A4H);
+
+  for (let pi = 0; pi < pages.length; pi++) {
+    const wrap = document.createElement('div');
+    wrap.style.flexShrink = '0';
+
+    if (pages.length > 1) {
+      const lbl = document.createElement('div');
+      lbl.className = 'a4-page-lbl';
+      lbl.textContent = `Page ${pi+1} of ${pages.length}`;
+      wrap.appendChild(lbl);
+    }
+
+    const canvas = document.createElement('canvas');
+    canvas.className = 'a4-canvas';
+    canvas.width  = A4W; canvas.height = A4H;
+    canvas.style.width  = Math.round(A4W * scale) + 'px';
+    canvas.style.height = Math.round(A4H * scale) + 'px';
+    canvas.dataset.page = pi;
+    canvas.title = 'Click a frame to edit it';
+    canvas.addEventListener('click', e => onA4Click(e, canvas, pi));
+    wrap.appendChild(canvas);
+    container.appendChild(wrap);
+
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, A4W, A4H);
+
+    for (const item of pages[pi]) {
+      if (item.photo) {
+        await drawFrame(ctx, item.photo, item.x, item.y, item.photo.cfg, A4_PPM);
+      }
+    }
+
+    ctx.strokeStyle = '#cccccc'; ctx.lineWidth = 3;
+    ctx.setLineDash([12,8]); ctx.strokeRect(2, 2, A4W-4, A4H-4); ctx.setLineDash([]);
+  }
+
+  const totalPlaced = pages.reduce((s, p) => s + p.filter(i => i.photo).length, 0);
+  const sizes = [...new Set(S.photos.map(p => `${r1(p.cfg.fW)}×${r1(p.cfg.fH)}mm`))];
+  $f('a4Info').innerHTML = `
+    <strong>${pages.length} Page${pages.length !== 1 ? 's' : ''}</strong><br>
+    Placed: <strong>${totalPlaced} of ${S.photos.length || 1} photo(s)</strong><br>
+    Sizes: <strong>${sizes.join(', ') || '100×90mm'}</strong><br>
+    Gap: <strong>${gapMm}mm</strong> · Margin: <strong>${marginMm}mm</strong><br>
+    Order: <strong>${S.a4Order === 'opt' ? 'Optimized ✨' : 'Original'}</strong>`;
+}
+
+function onA4Click(e, canvas, pageIdx) {
+  const rect  = canvas.getBoundingClientRect();
+  const scale = A4W / rect.width;
+  const cx = (e.clientX - rect.left) * scale;
+  const cy = (e.clientY - rect.top)  * scale;
+  for (const item of (_a4Layouts[pageIdx] || [])) {
+    if (!item.photo) continue;
+    if (cx >= item.x && cx <= item.x + item.w && cy >= item.y && cy <= item.y + item.h) {
+      const idx = S.photos.indexOf(item.photo);
+      if (idx >= 0) {
+        switchTab('editor'); selPhoto(idx);
+        toast(`Editing: ${item.photo.cfg.label || 'Photo ' + (idx+1)}`);
+      }
+      return;
+    }
+  }
+}
+
+function setA4Order(order) {
+  S.a4Order = order;
+  $f('orderOrig').classList.toggle('btn-blue', order === 'orig');
+  $f('orderOpt').classList.toggle('btn-blue',  order === 'opt');
+  renderA4();
+}
+
+/* ═══════════════════════════════════════
+   DOWNLOAD — 300 DPI lossless PNG
+═══════════════════════════════════════ */
+async function downloadA4Pages() {
+  const pages = layoutAllPages(gv('a4Gap'), gv('a4Margin'));
+  toast(`Preparing ${pages.length} page(s) at 300 DPI…`, 5000);
+  for (let pi = 0; pi < pages.length; pi++) {
+    const fc = document.createElement('canvas');
+    fc.width = A4W; fc.height = A4H;
+    const ctx = fc.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, A4W, A4H);
+    for (const item of pages[pi]) {
+      if (item.photo) await drawFrame(ctx, item.photo, item.x, item.y, item.photo.cfg, A4_PPM);
+    }
+    ctx.strokeStyle = '#cccccc'; ctx.lineWidth = 3;
+    ctx.setLineDash([12,8]); ctx.strokeRect(2, 2, A4W-4, A4H-4); ctx.setLineDash([]);
+    const suffix = pages.length > 1 ? `-page${pi+1}` : '';
+    const a = document.createElement('a');
+    a.download = `frame-studio${suffix}.png`;
+    a.href = fc.toDataURL('image/png');
+    a.click();
+    await new Promise(r => setTimeout(r, 400));
+  }
+  toast(`✓ ${pages.length} page(s) downloaded at 300 DPI!`);
+}
+
+async function downloadAllFrames() {
+  if (!S.photos.length) { toast('Upload photos first'); return; }
+  toast(`Preparing ${S.photos.length} frame(s) at 300 DPI…`, 5000);
+  for (let i = 0; i < S.photos.length; i++) {
+    const ph  = S.photos[i];
+    const cfg = ph.cfg;
+    const fc  = document.createElement('canvas');
+    fc.width  = Math.round(cfg.fW * DL_PPM);
+    fc.height = Math.round(cfg.fH * DL_PPM);
+    await drawFrame(fc.getContext('2d'), ph, 0, 0, cfg, DL_PPM);
+    const a = document.createElement('a');
+    a.download = `frame-${String(i+1).padStart(2,'0')}-${(cfg.label || 'photo').replace(/[^a-z0-9]/gi, '_').toLowerCase()}.png`;
+    a.href = fc.toDataURL('image/png');
+    a.click();
+    await new Promise(r => setTimeout(r, 300));
+  }
+  toast(`✓ ${S.photos.length} frames downloaded at 300 DPI (lossless)!`);
+}
+
+/* ═══════════════════════════════════════
+   CROP MODAL
+═══════════════════════════════════════ */
+function openCrop(i) {
+  if (i < 0 || i >= S.photos.length) return;
+  S.cropIdx = i;
+  const el = $f('cropImg');
+  el.src = '';
+  $f('cropOverlay').classList.add('open');
+  el.onload = () => {
+    if (S.cropper) { S.cropper.destroy(); S.cropper = null; }
+    S.cropper = new Cropper(el, {
+      viewMode: 1,
+      autoCropArea: 0.98,
+      responsive: true,
+      crop: updateCropInfo,
+      ready() {
+        // Restore previous crop if any
+        const cd = S.photos[i].cfg.cropData;
+        if (cd) {
+          try { S.cropper.setData({x: cd.sx, y: cd.sy, width: cd.sw, height: cd.sh}); }
+          catch(e) {}
+        }
+        updateCropInfo();
+      },
+    });
+  };
+  el.src = S.photos[i].origSrc;
+}
+
+function updateCropInfo() {
+  if (!S.cropper) return;
+  const d = S.cropper.getData(true);
+  $f('cropInfo').textContent = `Selection: ${d.width} × ${d.height} px`;
+}
+
+function resetCrop() {
+  if (!S.cropper) return;
+  S.cropper.reset();
+  // Also clear saved crop data
+  if (S.cropIdx >= 0) {
+    S.photos[S.cropIdx].cfg.cropData = null;
+    S.photos[S.cropIdx].thumbSrc = S.photos[S.cropIdx].origSrc;
+  }
+  toast('Crop reset to full image');
+}
+
+function closeCrop() {
+  $f('cropOverlay').classList.remove('open');
+  if (S.cropper) { S.cropper.destroy(); S.cropper = null; }
+}
+
+function setCropRatio(r, btn) {
+  document.querySelectorAll('.rb').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  if (S.cropper) S.cropper.setAspectRatio(isNaN(r) ? NaN : r);
+}
+
+function applyCrop() {
+  if (!S.cropper) return;
+  const data = S.cropper.getData(true);
+  const ph   = S.photos[S.cropIdx];
+  pushUndo();
+  // Store as pixel coords — no JPEG re-encoding, zero quality loss
+  ph.cfg.cropData = { sx: data.x, sy: data.y, sw: data.width, sh: data.height };
+
+  // Update thumbnail (sidebar preview only — low res is OK here)
+  const thumb = S.cropper.getCroppedCanvas({ maxWidth: 280, maxHeight: 220 });
+  if (thumb) ph.thumbSrc = thumb.toDataURL('image/jpeg', 0.75);
+
+  // Re-auto-fit so frame matches new crop AR
+  autoSizeFrame(ph);
+  writeCfgToUI(ph.cfg);
+  renderList();
+  if (S.cropIdx === S.sel) renderPreview();
+  updateFitInfo();
+  toast('✓ Crop applied — frame re-fitted automatically!');
+  closeCrop();
+}
+
+/* ═══════════════════════════════════════
+   UNDO PUSH ON SLIDER POINTER-DOWN
+═══════════════════════════════════════ */
+function wirePushUndo() {
+  ['fW','fH','frameW','padS','padB','fSize','vPos','cutW'].forEach(id => {
+    const el = $f(id);
+    if (el) el.addEventListener('pointerdown', () => { if (S.sel >= 0) pushUndo(); });
+  });
+  ['fWn','fHn','frameWn','padSn','padBn','fSizeN','vPosN'].forEach(id => {
+    const el = $f(id);
+    if (el) el.addEventListener('focus', () => { if (S.sel >= 0) pushUndo(); });
+  });
+  ['textColor','matColor'].forEach(id => {
+    const el = $f(id);
+    if (el) el.addEventListener('focus', () => { if (S.sel >= 0) pushUndo(); });
+  });
+  $f('labelText').addEventListener('focus', () => { if (S.sel >= 0) pushUndo(); });
+}
+
+/* ═══════════════════════════════════════
+   KEYBOARD
+═══════════════════════════════════════ */
+document.addEventListener('keydown', e => {
+  const tag      = document.activeElement.tagName;
+  const typ      = document.activeElement.type;
+  const isTyping = tag === 'TEXTAREA' || (tag === 'INPUT' && ['text','url'].includes(typ));
+
+  if (!isTyping && (e.ctrlKey || e.metaKey)) {
+    if (e.key === 'z' && !e.shiftKey) { e.preventDefault(); undo(); return; }
+    if (e.key === 'y' || (e.key === 'z' && e.shiftKey)) { e.preventDefault(); redo(); return; }
+  }
+  if (e.key === 'Escape') closeCrop();
+});
+
+/* ═══════════════════════════════════════
+   CTRL+SCROLL ZOOM
+═══════════════════════════════════════ */
+window.addEventListener('DOMContentLoaded', () => {
+  $f('prevScroll').addEventListener('wheel', e => {
+    if (!e.ctrlKey && !e.metaKey) return;
+    e.preventDefault();
+    const cur  = parseFloat($f('zoomSlider').value) || 70;
+    const step = Math.abs(e.deltaY) > 50 ? 10 : 5;
+    setZoom(cur + (e.deltaY < 0 ? step : -step));
+  }, { passive: false });
+
+  wirePushUndo();
+  updateFitInfo();
+  $f('orderOrig').classList.add('btn-blue');
+});
+</script>
+</body>
+</html>
